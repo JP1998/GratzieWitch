@@ -1,0 +1,13 @@
+## Author: Luckywolf-Stormrage (https://www.github.com/JP1998)
+## Interface: 120000
+## Title: GratzieWitch
+## SavedVariables: GratzieWitchSettings
+## Notes: Just an automatic "gratz" message.
+## Version: @project-version@
+## X-Wago-ID:
+src/base.lua
+locales/enUS.lua
+locales/enGB.lua
+locales/deDE.lua
+Settings.lua
+GratzieWitch.lua
