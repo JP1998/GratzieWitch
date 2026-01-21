@@ -32,10 +32,10 @@ end
 local SettingsBase = {
     ["Debug"] = {
         ["Enabled"] = false,
-        ["UpdateThreshold"] = "50"
+        ["UpdateThreshold"] = 50
     },
     ["General"] = {
-        ["GratzDelay"] = "1",
+        ["GratzDelay"] = 1,
         ["GratzMessage"] = "Gratz!",
         ["AfkProtection"] = true,
         ["IgnoreGuildAchievements"] = true
