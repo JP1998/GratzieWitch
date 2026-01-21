@@ -272,12 +272,8 @@ app:RegisterEvent("CHAT_MSG_GUILD_ACHIEVEMENT", "GratzieWitch", function(text, p
         return false;
     end
 
-    if event == "CHAT_MSG_GUILD_ACHIEVEMENT" then
-        app:log("Triggered a gratz because there is a valid achievement!");
+    app:log("Triggered a gratz because there is a valid achievement!");
 
-        PlaySoundFile("Interface/AddOns/GratzieWitch/Sounds/wlaugh.ogg", "master");
-        aura_env.lastSeenAchievement = GetTime();
-    end
-
-    return false;
+    PlaySoundFile("Interface\\AddOns\\GratzieWitch\\Sounds\\wlaugh.ogg", "master");
+    app.lastSeenAchievement = GetTime();
 end);
