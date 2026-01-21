@@ -4,7 +4,7 @@
 ## SavedVariables: GratzieWitchSettings
 ## Notes: Just an automatic "gratz" message.
 ## Version: @project-version@
-## X-Wago-ID:
+## X-Wago-ID: ZKxZqQNk
 src/base.lua
 locales/enUS.lua
 locales/enGB.lua
