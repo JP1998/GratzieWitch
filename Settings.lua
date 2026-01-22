@@ -85,18 +85,18 @@ settings.Set = function(self, category, option, value)
     GratzieWitchSettings[category][option] = value;
 
     self.Frame:Refresh();
-    -- app.WorldQuestTracker:UpdateWorldQuestDisplay(); TODO:
+end
+settingsFrame.AddObject = function(self, obj)
+    if not self.objects then
+        self.objects = {};
+    end
+
+    table.insert(self.objects, obj);
 end
 settingsFrame.Refresh = function(self)
-    for i,tab in ipairs(self.Tabs) do
-        if tab.OnRefresh then
-            tab:OnRefresh();
-        end
-
-        for j,o in ipairs(tab.objects) do
-            if o.OnRefresh then
-                o:OnRefresh();
-            end
+    for i,obj in ipairs(self.objects) do
+        if obj.OnRefresh then
+            obj:OnRefresh();
         end
     end
 end
@@ -167,19 +167,154 @@ f:SetText("v" .. C_AddOns.GetAddOnMetadata(app:GetName(), "Version"));
 f:Show();
 settingsFrame.version = f;
 
-local line;
---[[
-    World Quest Tracker tab
-]]--
+local GratzDelayLabel = settingsFrame:CreateFontString(nil, "ARTWORK", "GameFontWhite");
+GratzDelayLabel:SetPoint("TOPLEFT", settingsFrame.title, "BOTTOMLEFT", 4, -18);
+GratzDelayLabel:SetWidth(180);
+GratzDelayLabel:SetJustifyH("LEFT");
+GratzDelayLabel:SetText("Gratz delay (in seconds)"); -- TODO: Extract string
+settingsFrame:AddObject(GratzDelayLabel);
+GratzDelayLabel:Show();
 
-local DebugCheckbox = settingsFrame:CreateCheckBox(settingsFrame, "Debug Mode",
+local GratzDelayEditBox = CreateFrame("EditBox", "GratzDelay-EditBox", settingsFrame, "InputBoxTemplate");
+GratzDelayEditBox:SetFontObject("GameFontWhite");
+GratzDelayEditBox:SetPoint("TOPLEFT", GratzDelayLabel, "BOTTOMLEFT", 0, 0);
+GratzDelayEditBox:SetPoint("RIGHT", GratzDelayLabel, "RIGHT", 0, 0);
+GratzDelayEditBox:SetHeight(18);
+GratzDelayEditBox:SetAutoFocus(false);
+GratzDelayEditBox:SetMultiLine(false);
+GratzDelayEditBox:SetNumeric(true);
+GratzDelayEditBox.OnRefresh = function(self)
+    local gratzdelay = settings:Get("General", "GratzDelay");
+
+    if gratzdelay ~= nil and type(gratzdelay) == "number" then
+        self:SetNumber(gratzdelay);
+
+        if not GratzDelayEditBox.Initialized then
+            GratzDelayEditBox:SetCursorPosition(0);
+            GratzDelayEditBox.Initialized = true;
+        end
+    end
+end;
+GratzDelayEditBox:SetScript("OnTextChanged", function(self)
+    if initialized then
+        if self:GetNumber() <= 60 and self:GetNumber() >= 1 then
+            settings:Set("General", "GratzDelay", self:GetNumber());
+        else
+            self:SetNumber(settings:Get("General", "GratzDelay"));
+        end
+    end
+end);
+settingsFrame:AddObject(GratzDelayEditBox);
+GratzDelayEditBox:OnRefresh();
+GratzDelayEditBox:Show();
+
+local GratzMessageLabel = settingsFrame:CreateFontString(nil, "ARTWORK", "GameFontWhite");
+GratzMessageLabel:SetPoint("TOPLEFT", GratzDelayLabel, "TOPRIGHT", 12, 0);
+GratzMessageLabel:SetJustifyH("LEFT");
+GratzMessageLabel:SetText("Gratz Message"); -- TODO: Extract string
+settingsFrame:AddObject(GratzMessageLabel);
+GratzMessageLabel:Show();
+
+local GratzMessageEditBox = CreateFrame("EditBox", "GratzMessage-EditBox", settingsFrame, "InputBoxTemplate");
+GratzMessageEditBox:SetFontObject("GameFontWhite");
+GratzMessageEditBox:SetPoint("TOPLEFT", GratzDelayEditBox, "TOPRIGHT", 12, 0);
+GratzMessageEditBox:SetPoint("RIGHT", settingsFrame, "RIGHT", -32, 0);
+GratzMessageEditBox:SetHeight(18);
+GratzMessageEditBox:SetAutoFocus(false);
+GratzMessageEditBox:SetMultiLine(false);
+GratzMessageEditBox.OnRefresh = function(self)
+    local gratzmessagestring = settings:Get("General", "GratzMessage");
+
+    if gratzmessagestring ~= nil and type(gratzmessagestring) == "string" then
+        self:SetText(gratzmessagestring);
+
+        if not GratzMessageEditBox.Initialized then
+            GratzMessageEditBox:SetCursorPosition(0);
+            GratzMessageEditBox.Initialized = true;
+        end
+    end
+end;
+GratzMessageEditBox:SetScript("OnTextChanged", function(self)
+    if initialized then
+        settings:Set("General", "GratzMessage", self:GetText());
+    end
+end);
+settingsFrame:AddObject(GratzMessageEditBox);
+GratzMessageEditBox:OnRefresh();
+GratzMessageEditBox:Show();
+
+local AfkProtectionCheckbox = settingsFrame:CreateCheckBox(settingsFrame, "Disable Gratz messages while afk", -- TODO: Extract string
+        function(self) -- OnRefresh
+            self:SetChecked(settings:Get("General", "AfkProtection"));
+        end,
+        function(self) -- OnClick
+            settings:Set("General", "AfkProtection", self:GetChecked());
+        end);
+AfkProtectionCheckbox:SetPoint("TOPLEFT", GratzDelayEditBox, "BOTTOMLEFT", 0, -4);
+settingsFrame:AddObject(AfkProtectionCheckbox);
+AfkProtectionCheckbox:Show();
+
+local IgnoreGuildAchievementsCheckbox = settingsFrame:CreateCheckBox(settingsFrame, "Ignore Guild achievements", -- TODO: Extract string
+        function(self) -- OnRefresh
+            self:SetChecked(settings:Get("General", "IgnoreGuildAchievements"));
+        end,
+        function(self) -- OnClick
+            settings:Set("General", "IgnoreGuildAchievements", self:GetChecked());
+        end);
+IgnoreGuildAchievementsCheckbox:SetPoint("TOPLEFT", AfkProtectionCheckbox, "BOTTOMLEFT", 0, -4);
+settingsFrame:AddObject(IgnoreGuildAchievementsCheckbox);
+IgnoreGuildAchievementsCheckbox:Show();
+
+local UpdateThresholdLabel = settingsFrame:CreateFontString(nil, "ARTWORK", "GameFontWhite");
+UpdateThresholdLabel:SetPoint("TOPLEFT", IgnoreGuildAchievementsCheckbox, "BOTTOMLEFT", 0, -24);
+UpdateThresholdLabel:SetWidth(240);
+UpdateThresholdLabel:SetJustifyH("LEFT");
+UpdateThresholdLabel:SetText("Update threshold"); -- TODO: Extract string
+settingsFrame:AddObject(UpdateThresholdLabel);
+UpdateThresholdLabel:Show();
+
+local UpdateThresholdEditBox = CreateFrame("EditBox", "UpdateThreshold-EditBox", settingsFrame, "InputBoxTemplate");
+UpdateThresholdEditBox:SetFontObject("GameFontWhite");
+UpdateThresholdEditBox:SetPoint("TOPLEFT", UpdateThresholdLabel, "BOTTOMLEFT", 0, 0);
+UpdateThresholdEditBox:SetPoint("RIGHT", UpdateThresholdLabel, "RIGHT", 0, 0);
+UpdateThresholdEditBox:SetHeight(18);
+UpdateThresholdEditBox:SetAutoFocus(false);
+UpdateThresholdEditBox:SetMultiLine(false);
+UpdateThresholdEditBox:SetNumeric(true);
+UpdateThresholdEditBox.OnRefresh = function(self)
+    local updatethreshold = settings:Get("Debug", "UpdateThreshold");
+
+    if updatethreshold ~= nil and type(updatethreshold) == "number" then
+        self:SetNumber(updatethreshold);
+
+        if not GratzDelayEditBox.Initialized then
+            GratzDelayEditBox:SetCursorPosition(0);
+            GratzDelayEditBox.Initialized = true;
+        end
+    end
+end;
+UpdateThresholdEditBox:SetScript("OnTextChanged", function(self)
+    if initialized then
+        if self:GetNumber() <= 1000 and self:GetNumber() >= 10 then
+            settings:Set("Debug", "UpdateThreshold", self:GetNumber());
+        else
+            self:SetNumber(settings:Get("Debug", "UpdateThreshold"));
+        end
+    end
+end);
+settingsFrame:AddObject(UpdateThresholdEditBox);
+UpdateThresholdEditBox:OnRefresh();
+UpdateThresholdEditBox:Show();
+
+local DebugCheckbox = settingsFrame:CreateCheckBox(settingsFrame, "Debug Mode", -- TODO: Extract string
 function(self) -- OnRefresh
     self:SetChecked(settings:Get("Debug", "Enabled"));
 end,
 function(self) -- OnClick
     settings:Set("Debug", "Enabled", self:GetChecked());
 end);
-DebugCheckbox:SetPoint("TOPLEFT", settingsFrame.title, "BOTTOMLEFT", 4, -12);
+DebugCheckbox:SetPoint("TOPLEFT", UpdateThresholdEditBox, "BOTTOMLEFT", 0, -4);
+settingsFrame:AddObject(DebugCheckbox);
 DebugCheckbox:Show();
 
 --[[
