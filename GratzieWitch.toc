@@ -5,6 +5,7 @@
 ## Notes: Just an automatic "gratz" message.
 ## Version: @project-version@
 ## X-Wago-ID: ZKxZqQNk
+## X-Curse-Project-ID: 1522827
 src/base.lua
 locales/enUS.lua
 locales/enGB.lua
